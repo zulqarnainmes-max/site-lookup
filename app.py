@@ -1,8 +1,6 @@
 import streamlit as st
 import pandas as pd
 import pyotp
-import qrcode
-from io import BytesIO
 
 # Web App Configuration
 st.set_page_config(
@@ -13,9 +11,8 @@ st.set_page_config(
 
 # ==============================================================================
 # AUTHENTICATION CONFIGURATION
-# IMPORTANT: Pehli baar setup karne ke baad is SECRET_KEY ko change mat karein
 # ==============================================================================
-SECRET_KEY = "JBSWY3DPEHPK3PXP"  # Standard Base32 Secret Key
+SECRET_KEY = "JBSWY3DPEHPK3PXP"
 totp = pyotp.TOTP(SECRET_KEY)
 
 if "authenticated" not in st.session_state:
@@ -24,15 +21,7 @@ if "authenticated" not in st.session_state:
 # Authentication Screen
 if not st.session_state.authenticated:
     st.title("🔒 Security Authentication")
-    st.write("Microsoft Authenticator App se 6-digit passcode enter karein.")
-
-    # QR Code Generation for First Time Setup
-    with st.expander("📲 Mobile Authenticator Setup (First Time Only)"):
-        auth_url = totp.provisioning_uri(name="Zulqarnain", issuer_name="SiteLookupApp")
-        qr = qrcode.make(auth_url)
-        buf = BytesIO()
-        qr.save(buf)
-        st.image(buf.getvalue(), caption="Microsoft Authenticator App se scan karein", width=200)
+    st.write("Please enter the 6-digit passcode from your Microsoft Authenticator app.")
 
     user_code = st.text_input("Enter 6-Digit Code from Authenticator:", type="password", max_chars=6)
 
@@ -42,12 +31,12 @@ if not st.session_state.authenticated:
             st.success("Access Granted!")
             st.rerun()
         else:
-            st.error("❌ Invalid Code. Please check Microsoft Authenticator app.")
+            st.error("❌ Invalid Code. Please check your Microsoft Authenticator app.")
 
     st.stop()
 
 # ==============================================================================
-# MAIN APP (Sirf Authentication ke baad access hoga)
+# MAIN APP
 # ==============================================================================
 
 st.title("🗼 Site Lookup")
@@ -70,7 +59,7 @@ def load_data():
         df.columns = df.columns.astype(str).str.strip()
         return df
     except Exception as e:
-        st.error(f"Google Sheet load karne mein error: {e}")
+        st.error(f"Error loading Google Sheet: {e}")
         return pd.DataFrame()
 
 df = load_data()
