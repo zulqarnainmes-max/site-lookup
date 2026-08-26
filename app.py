@@ -1,6 +1,6 @@
 import streamlit as st
 import pandas as pd
-import pyotp
+import hashlib
 
 # Web App Configuration
 st.set_page_config(
@@ -116,10 +116,12 @@ div[data-testid="stDataFrame"] {
 st.markdown(custom_css, unsafe_allow_html=True)
 
 # ==============================================================================
-# AUTHENTICATION LOGIC
+# USERNAME & PASSWORD AUTHENTICATION LOGIC
 # ==============================================================================
-SECRET_KEY = "JBSWY3DPEHPK3PXP"
-totp = pyotp.TOTP(SECRET_KEY)
+# Target Credentials
+CORRECT_USERNAME = "admin"
+# SHA-256 Hash of "Update@123"
+CORRECT_PASSWORD_HASH = hashlib.sha256("Update@123".encode()).hexdigest()
 
 if "authenticated" not in st.session_state:
     st.session_state.authenticated = False
@@ -131,19 +133,21 @@ if not st.session_state.authenticated:
     with col2:
         st.markdown('<div class="login-card"></div>', unsafe_allow_html=True)
         st.markdown('<div class="login-header-icon">🛡️</div>', unsafe_allow_html=True)
-        st.markdown("<h2 style='text-align: center; margin-top: 0; color: #1B365D;'>SECURITY LOGIN</h2>", unsafe_allow_html=True)
-        st.caption("<p style='text-align: center; color: #64748B;'>Enter 6-Digit Authenticator Code</p>", unsafe_allow_html=True)
+        st.markdown("<h2 style='text-align: center; margin-top: 0; color: #1B365D;'>PORTAL LOGIN</h2>", unsafe_allow_html=True)
+        st.caption("<p style='text-align: center; color: #64748B;'>Enter your Username and Password</p>", unsafe_allow_html=True)
 
-        user_code = st.text_input("Passcode", type="password", max_chars=6, placeholder="000000", label_visibility="collapsed")
+        username_input = st.text_input("Username", placeholder="Enter Username", key="user_input")
+        password_input = st.text_input("Password", type="password", placeholder="Enter Password", key="pass_input")
 
         st.markdown("<br>", unsafe_allow_html=True)
-        if st.button("VERIFY & LOGIN", use_container_width=True):
-            if totp.verify(user_code.strip()):
+        if st.button("LOGIN", use_container_width=True):
+            entered_hash = hashlib.sha256(password_input.encode()).hexdigest()
+            if username_input.strip() == CORRECT_USERNAME and entered_hash == CORRECT_PASSWORD_HASH:
                 st.session_state.authenticated = True
-                st.success("Access Granted!")
+                st.success("Login Successful!")
                 st.rerun()
             else:
-                st.error("❌ Invalid Passcode")
+                st.error("❌ Invalid Username or Password")
 
     st.stop()
 
@@ -173,7 +177,7 @@ with header_col2:
         st.rerun()
 
 # ==============================================================================
-# GOOGLE SHEET CONFIGURATION (UPDATED URL & GID 1503073211)
+# GOOGLE SHEET CONFIGURATION
 # ==============================================================================
 SHEET_ID = "1K63F_x1GYxsy1YalxUbogeGnvylOcTQCXY0acMHrQ7A"
 SITE_GID = "1503073211"
@@ -201,14 +205,12 @@ st.markdown("<br>", unsafe_allow_html=True)
 
 # ----------------- SEARCH RESULTS LOGIC -----------------
 if site_query and not df_site.empty:
-    # Identify column name dynamically
     site_col = None
     for col in df_site.columns:
         if col.upper().replace(" ", "").replace("_", "") in ["SITECODE", "SITE", "SITEID"]:
             site_col = col
             break
     
-    # Fallback to first column if no exact header match found
     if not site_col:
         site_col = df_site.columns[0]
 
@@ -230,7 +232,6 @@ if site_query and not df_site.empty:
 
         st.markdown("<br>", unsafe_allow_html=True)
         
-        # Display Transposed Details Table
         details_df = filtered_df.T.reset_index()
         details_df.columns = ["Field Name", "Details"]
         st.dataframe(details_df, use_container_width=True, hide_index=True)
