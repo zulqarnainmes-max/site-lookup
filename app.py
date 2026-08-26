@@ -21,7 +21,7 @@ footer {visibility: hidden;}
 .stAppToolbar {display: none;}
 [data-testid="stHeader"] {display: none;}
 
-# Background Color Setup (Clean Off-White / Light Gray Aesthetic)
+/* Background Color Setup (Clean Off-White / Light Gray Aesthetic) */
 .stApp {
     background-color: #F8F9FA;
     color: #1A1A1A;
@@ -129,46 +129,53 @@ with header_col2:
 
 st.divider()
 
-# Google Sheet Integration
+# ==============================================================================
+# GOOGLE SHEET INTEGRATION (UPDATED WITH YOUR NEW GID)
+# ==============================================================================
 SHEET_ID = "1K63F_x1GYxsy1YalxUbogeGnvylOcTQCXY0acMHrQ7A"
-GID = "1503073211"
-GOOGLE_SHEET_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid={GID}"
+
+SITE_GID = "1503073211"    # Tab 1: Site Details
+DEP_GID = "1049318638"     # Tab 2: Dependencies & IPs (Updated)
+
+SITE_SHEET_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid={SITE_GID}"
+DEP_SHEET_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid={DEP_GID}"
 
 @st.cache_data(ttl=10)
-def load_data():
+def load_data(url):
     try:
-        df = pd.read_csv(GOOGLE_SHEET_URL)
+        df = pd.read_csv(url)
         df.columns = df.columns.astype(str).str.strip()
         return df
     except Exception as e:
-        st.error(f"Error loading Google Sheet: {e}")
+        st.error(f"Error loading sheet data: {e}")
         return pd.DataFrame()
 
-df = load_data()
+df_site = load_data(SITE_SHEET_URL)
+df_dep = load_data(DEP_SHEET_URL)
 
-if not df.empty:
-    # 2 Search Columns Setup
-    col_search1, col_search2 = st.columns(2)
+# 2 Search Columns Layout
+col_search1, col_search2 = st.columns(2)
 
+with col_search1:
+    st.subheader("📌 Search Site ID")
+    site_query = st.text_input("Enter Site ID / Code:", placeholder="e.g., VAR5896, JMH4842", key="site_search").strip()
+
+with col_search2:
+    st.subheader("🔗 Search Dependencies & IPs")
+    dep_query = st.text_input("Enter Dependent Site ID or IP Address:", placeholder="e.g., Dependent Site, IP, Link", key="dep_search").strip()
+
+st.divider()
+
+# Logic 1: Search Site ID (Loads from Tab 1)
+if site_query and not df_site.empty:
     site_col = None
-    for col in df.columns:
+    for col in df_site.columns:
         if col.upper().replace(" ", "").replace("_", "") in ["SITECODE", "SITE", "SITEID"]:
             site_col = col
             break
 
-    with col_search1:
-        st.subheader("📌 Search Site ID")
-        site_query = st.text_input("Enter Site ID / Code:", placeholder="e.g., VAR5896, JMH4842", key="site_search").strip()
-
-    with col_search2:
-        st.subheader("🔗 Search Dependencies & IPs")
-        dep_query = st.text_input("Enter Dependent Site ID or IP Address:", placeholder="e.g., Dependent Site, IP, Link", key="dep_search").strip()
-
-    st.divider()
-
-    # Search Execution Logic
-    if site_query and site_col:
-        filtered_df = df[df[site_col].astype(str).str.strip().str.upper() == site_query.upper()]
+    if site_col:
+        filtered_df = df_site[df_site[site_col].astype(str).str.strip().str.upper() == site_query.upper()]
 
         if not filtered_df.empty:
             st.success(f"✅ Record Found for Site ID: **{site_query.upper()}**")
@@ -189,20 +196,16 @@ if not df.empty:
             details_df = filtered_df.T.reset_index()
             details_df.columns = ["Field Name", "Details"]
             st.dataframe(details_df, use_container_width=True, hide_index=True)
-
         else:
             st.warning(f"❌ No record found for Site ID: **{site_query.upper()}**")
 
-    elif dep_query:
-        # Full Sheet Search for Dependencies & IPs across all columns
-        mask = df.apply(lambda row: row.astype(str).str.contains(dep_query, case=False, na=False)).any(axis=1)
-        filtered_df = df[mask]
+# Logic 2: Search Dependencies & IPs (Loads from Tab 2 GID: 1049318638)
+elif dep_query and not df_dep.empty:
+    mask = df_dep.apply(lambda row: row.astype(str).str.contains(dep_query, case=False, na=False)).any(axis=1)
+    filtered_df = df_dep[mask]
 
-        if not filtered_df.empty:
-            st.success(f"✅ Found **{len(filtered_df)}** matching records for Dependency / IP query: **'{dep_query}'**")
-            st.dataframe(filtered_df, use_container_width=True, hide_index=True)
-        else:
-            st.warning(f"❌ No matching dependency or IP records found for: **'{dep_query}'**")
-
-else:
-    st.info("💡 Please ensure Google Sheet access is set to 'Anyone with the link can view'.")
+    if not filtered_df.empty:
+        st.success(f"✅ Found **{len(filtered_df)}** matching records for Dependency / IP: **'{dep_query}'**")
+        st.dataframe(filtered_df, use_container_width=True, hide_index=True)
+    else:
+        st.warning(f"❌ No matching dependency or IP records found for: **'{dep_query}'**")
