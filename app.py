@@ -6,22 +6,67 @@ import pyotp
 st.set_page_config(
     page_title="Site Lookup",
     page_icon="🗼",
-    layout="wide"
+    layout="centered"
 )
 
 # ==============================================================================
-# HIDE STREAMLIT HEADER, TOOLBAR, EDIT & GITHUB ICONS
+# HIDE TOOLBAR & CUSTOM CENTERED CARD UI (GLASSMORPHISM DESIGN)
 # ==============================================================================
-hide_st_style = """
-            <style>
-            #MainMenu {visibility: hidden;}
-            header {visibility: hidden;}
-            footer {visibility: hidden;}
-            .stAppToolbar {display: none;}
-            [data-testid="stHeader"] {display: none;}
-            </style>
-            """
-st.markdown(hide_st_style, unsafe_allow_html=True)
+custom_css = """
+<style>
+/* Hide default header, footer, toolbar */
+#MainMenu {visibility: hidden;}
+header {visibility: hidden;}
+footer {visibility: hidden;}
+.stAppToolbar {display: none;}
+[data-testid="stHeader"] {display: none;}
+
+/* Center the layout vertically and horizontally */
+.main .block-container {
+    max-width: 450px !important;
+    padding-top: 5rem !important;
+    padding-bottom: 2rem !important;
+}
+
+/* Glassmorphism Card Style */
+div[data-testid="stVerticalBlock"] > div:has(div.login-card) {
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 16px;
+    padding: 30px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    text-align: center;
+}
+
+/* Custom Text and Input styling */
+h1 {
+    font-size: 26px !important;
+    font-weight: 600 !important;
+    letter-spacing: 1px !important;
+    text-transform: uppercase !important;
+    margin-bottom: 10px !important;
+}
+
+.stButton>button {
+    width: 100% !important;
+    background-color: #4A526D !important;
+    color: white !important;
+    border-radius: 8px !important;
+    height: 45px !important;
+    font-weight: bold !important;
+    border: none !important;
+    margin-top: 15px !important;
+}
+
+.stButton>button:hover {
+    background-color: #5C6687 !important;
+    color: white !important;
+}
+</style>
+"""
+st.markdown(custom_css, unsafe_allow_html=True)
 
 # ==============================================================================
 # AUTHENTICATION CONFIGURATION
@@ -32,20 +77,26 @@ totp = pyotp.TOTP(SECRET_KEY)
 if "authenticated" not in st.session_state:
     st.session_state.authenticated = False
 
-# Authentication Screen
+# Centered Login Card
 if not st.session_state.authenticated:
-    st.title("🔒 Security Authentication")
-    st.write("Please enter the 6-digit passcode from your Microsoft Authenticator app.")
+    st.markdown('<div class="login-card"></div>', unsafe_allow_html=True)
+    
+    col1, col2, col3 = st.columns([1, 2, 1])
+    with col2:
+        st.markdown("<h2 style='text-align: center; margin-bottom: 0;'>👤</h2>", unsafe_allow_html=True)
+    
+    st.markdown("<h1 style='text-align: center;'>MEMBER LOGIN</h1>", unsafe_allow_html=True)
+    st.caption("<p style='text-align: center; color: #b0b3b8;'>Enter your 6-Digit Authenticator Code</p>", unsafe_allow_html=True)
 
-    user_code = st.text_input("Enter 6-Digit Code from Authenticator:", type="password", max_chars=6)
+    user_code = st.text_input("Passcode", type="password", max_chars=6, placeholder="6-Digit Passcode", label_visibility="collapsed")
 
-    if st.button("Verify & Login"):
+    if st.button("LOGIN"):
         if totp.verify(user_code.strip()):
             st.session_state.authenticated = True
             st.success("Access Granted!")
             st.rerun()
         else:
-            st.error("❌ Invalid Code. Please check your Microsoft Authenticator app.")
+            st.error("❌ Invalid Code")
 
     st.stop()
 
@@ -56,12 +107,10 @@ if not st.session_state.authenticated:
 st.title("🗼 Site Lookup")
 st.caption("Search any Site Code to view complete site details from Google Sheet.")
 
-# Logout Button Top Corner
 if st.button("🚪 Logout"):
     st.session_state.authenticated = False
     st.rerun()
 
-# Google Sheet Integration (Tab GID: 1503073211)
 SHEET_ID = "1K63F_x1GYxsy1YalxUbogeGnvylOcTQCXY0acMHrQ7A"
 GID = "1503073211"
 GOOGLE_SHEET_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid={GID}"
