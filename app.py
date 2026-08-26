@@ -6,63 +6,78 @@ import pyotp
 st.set_page_config(
     page_title="Site Lookup",
     page_icon="🗼",
-    layout="centered"
+    layout="wide"
 )
 
 # ==============================================================================
-# HIDE TOOLBAR & CUSTOM CENTERED CARD UI (GLASSMORPHISM DESIGN)
+# AESTHETIC RED & WHITE THEME + HIDE TOOLBAR
 # ==============================================================================
 custom_css = """
 <style>
-/* Hide default header, footer, toolbar */
+/* Hide default Streamlit headers and footers */
 #MainMenu {visibility: hidden;}
 header {visibility: hidden;}
 footer {visibility: hidden;}
 .stAppToolbar {display: none;}
 [data-testid="stHeader"] {display: none;}
 
-/* Center the layout vertically and horizontally */
-.main .block-container {
-    max-width: 450px !important;
-    padding-top: 5rem !important;
-    padding-bottom: 2rem !important;
+# Background Color Setup (Clean Off-White / Light Gray Aesthetic)
+.stApp {
+    background-color: #F8F9FA;
+    color: #1A1A1A;
 }
 
-/* Glassmorphism Card Style */
+/* Red & White Modern Card Layout for Login */
 div[data-testid="stVerticalBlock"] > div:has(div.login-card) {
-    background: rgba(255, 255, 255, 0.07);
+    background: #FFFFFF;
     border-radius: 16px;
-    padding: 30px;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    padding: 35px;
+    border-top: 6px solid #D32F2F;
+    box-shadow: 0 10px 30px rgba(211, 47, 47, 0.08);
     text-align: center;
 }
 
-/* Custom Text and Input styling */
-h1 {
-    font-size: 26px !important;
-    font-weight: 600 !important;
-    letter-spacing: 1px !important;
-    text-transform: uppercase !important;
-    margin-bottom: 10px !important;
+/* Headings Styling */
+h1, h2, h3 {
+    color: #1A1A1A !important;
+    font-weight: 700 !important;
 }
 
+/* Primary Red Buttons Styling */
 .stButton>button {
     width: 100% !important;
-    background-color: #4A526D !important;
-    color: white !important;
+    background-color: #D32F2F !important;
+    color: #FFFFFF !important;
     border-radius: 8px !important;
     height: 45px !important;
-    font-weight: bold !important;
+    font-weight: 600 !important;
     border: none !important;
-    margin-top: 15px !important;
+    transition: all 0.3s ease !important;
 }
 
 .stButton>button:hover {
-    background-color: #5C6687 !important;
-    color: white !important;
+    background-color: #B71C1C !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 12px rgba(211, 47, 47, 0.25) !important;
+}
+
+/* Metric Card Red Accents */
+[data-testid="stMetricValue"] {
+    color: #D32F2F !important;
+    font-weight: 700 !important;
+}
+
+/* Input Fields Red Focus Border */
+.stTextInput > div > div > input {
+    border-radius: 8px !important;
+    border: 1px solid #E0E0E0 !important;
+    background-color: #FFFFFF !important;
+    color: #1A1A1A !important;
+}
+
+.stTextInput > div > div > input:focus {
+    border-color: #D32F2F !important;
+    box-shadow: 0 0 0 1px #D32F2F !important;
 }
 </style>
 """
@@ -79,38 +94,42 @@ if "authenticated" not in st.session_state:
 
 # Centered Login Card
 if not st.session_state.authenticated:
-    st.markdown('<div class="login-card"></div>', unsafe_allow_html=True)
-    
-    col1, col2, col3 = st.columns([1, 2, 1])
+    col1, col2, col3 = st.columns([1, 1.2, 1])
     with col2:
-        st.markdown("<h2 style='text-align: center; margin-bottom: 0;'>👤</h2>", unsafe_allow_html=True)
-    
-    st.markdown("<h1 style='text-align: center;'>MEMBER LOGIN</h1>", unsafe_allow_html=True)
-    st.caption("<p style='text-align: center; color: #b0b3b8;'>Enter your 6-Digit Authenticator Code</p>", unsafe_allow_html=True)
+        st.markdown('<div class="login-card"></div>', unsafe_allow_html=True)
+        st.markdown("<h2 style='text-align: center; color: #D32F2F;'>🔒</h2>", unsafe_allow_html=True)
+        st.markdown("<h2 style='text-align: center; margin-top: -15px;'>MEMBER LOGIN</h2>", unsafe_allow_html=True)
+        st.caption("<p style='text-align: center; color: #666666;'>Enter 6-Digit Authenticator Passcode</p>", unsafe_allow_html=True)
 
-    user_code = st.text_input("Passcode", type="password", max_chars=6, placeholder="6-Digit Passcode", label_visibility="collapsed")
+        user_code = st.text_input("Passcode", type="password", max_chars=6, placeholder="6-Digit Passcode", label_visibility="collapsed")
 
-    if st.button("LOGIN"):
-        if totp.verify(user_code.strip()):
-            st.session_state.authenticated = True
-            st.success("Access Granted!")
-            st.rerun()
-        else:
-            st.error("❌ Invalid Code")
+        if st.button("VERIFY & LOGIN"):
+            if totp.verify(user_code.strip()):
+                st.session_state.authenticated = True
+                st.success("Access Granted!")
+                st.rerun()
+            else:
+                st.error("❌ Invalid Passcode")
 
     st.stop()
 
 # ==============================================================================
-# MAIN APP
+# MAIN APP DASHBOARD
 # ==============================================================================
 
-st.title("🗼 Site Lookup")
-st.caption("Search any Site Code to view complete site details from Google Sheet.")
+# Header Section
+header_col1, header_col2 = st.columns([8, 2])
+with header_col1:
+    st.title("🗼 SITE LOOKUP & DEPENDENCIES")
+    st.caption("Transmission & Network Operations Portal")
+with header_col2:
+    if st.button("🚪 Logout"):
+        st.session_state.authenticated = False
+        st.rerun()
 
-if st.button("🚪 Logout"):
-    st.session_state.authenticated = False
-    st.rerun()
+st.divider()
 
+# Google Sheet Integration
 SHEET_ID = "1K63F_x1GYxsy1YalxUbogeGnvylOcTQCXY0acMHrQ7A"
 GID = "1503073211"
 GOOGLE_SHEET_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid={GID}"
@@ -128,43 +147,62 @@ def load_data():
 df = load_data()
 
 if not df.empty:
+    # 2 Search Columns Setup
+    col_search1, col_search2 = st.columns(2)
+
     site_col = None
     for col in df.columns:
-        if col.upper().replace(" ", "").replace("_", "") in ["SITECODE", "SITE"]:
+        if col.upper().replace(" ", "").replace("_", "") in ["SITECODE", "SITE", "SITEID"]:
             site_col = col
             break
 
-    if site_col:
-        search_query = st.text_input("🔍 Search SITE CODE (e.g., VAR5896, JMH4842, HGW9704):", "").strip()
+    with col_search1:
+        st.subheader("📌 Search Site ID")
+        site_query = st.text_input("Enter Site ID / Code:", placeholder="e.g., VAR5896, JMH4842", key="site_search").strip()
 
-        if search_query:
-            filtered_df = df[df[site_col].astype(str).str.strip().str.upper() == search_query.upper()]
+    with col_search2:
+        st.subheader("🔗 Search Dependencies & IPs")
+        dep_query = st.text_input("Enter Dependent Site ID or IP Address:", placeholder="e.g., Dependent Site, IP, Link", key="dep_search").strip()
 
-            if not filtered_df.empty:
-                st.success(f"✅ Record Found for Site: **{search_query.upper()}**")
-                
-                site_info = filtered_df.iloc[0]
-                col1, col2, col3, col4 = st.columns(4)
-                
-                with col1:
-                    st.metric(label="Site Code", value=str(site_info.get(site_col, 'N/A')))
-                with col2:
-                    st.metric(label="Vendor", value=str(site_info.get('Vendor', 'N/A')))
-                with col3:
-                    st.metric(label="City", value=str(site_info.get('cityname', 'N/A')))
-                with col4:
-                    st.metric(label="MBU", value=str(site_info.get('MBU#', 'N/A')))
+    st.divider()
 
-                st.divider()
-                st.subheader("📋 Complete Site Profile")
-                
-                details_df = filtered_df.T.reset_index()
-                details_df.columns = ["Field Name", "Details"]
-                st.dataframe(details_df, use_container_width=True, hide_index=True)
+    # Search Execution Logic
+    if site_query and site_col:
+        filtered_df = df[df[site_col].astype(str).str.strip().str.upper() == site_query.upper()]
 
-            else:
-                st.warning(f"❌ No record found for SITE CODE: **{search_query.upper()}**")
-    else:
-        st.error("Could not locate 'SITE CODE' column in the sheet.")
+        if not filtered_df.empty:
+            st.success(f"✅ Record Found for Site ID: **{site_query.upper()}**")
+            
+            site_info = filtered_df.iloc[0]
+            m1, m2, m3, m4 = st.columns(4)
+            
+            with m1:
+                st.metric(label="Site Code", value=str(site_info.get(site_col, 'N/A')))
+            with m2:
+                st.metric(label="Vendor", value=str(site_info.get('Vendor', 'N/A')))
+            with m3:
+                st.metric(label="City", value=str(site_info.get('cityname', 'N/A')))
+            with m4:
+                st.metric(label="MBU", value=str(site_info.get('MBU#', 'N/A')))
+
+            st.subheader("📋 Site Profile & Technical Data")
+            details_df = filtered_df.T.reset_index()
+            details_df.columns = ["Field Name", "Details"]
+            st.dataframe(details_df, use_container_width=True, hide_index=True)
+
+        else:
+            st.warning(f"❌ No record found for Site ID: **{site_query.upper()}**")
+
+    elif dep_query:
+        # Full Sheet Search for Dependencies & IPs across all columns
+        mask = df.apply(lambda row: row.astype(str).str.contains(dep_query, case=False, na=False)).any(axis=1)
+        filtered_df = df[mask]
+
+        if not filtered_df.empty:
+            st.success(f"✅ Found **{len(filtered_df)}** matching records for Dependency / IP query: **'{dep_query}'**")
+            st.dataframe(filtered_df, use_container_width=True, hide_index=True)
+        else:
+            st.warning(f"❌ No matching dependency or IP records found for: **'{dep_query}'**")
+
 else:
     st.info("💡 Please ensure Google Sheet access is set to 'Anyone with the link can view'.")
