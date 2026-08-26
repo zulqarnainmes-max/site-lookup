@@ -10,6 +10,20 @@ st.set_page_config(
 )
 
 # ==============================================================================
+# HIDE STREAMLIT HEADER, TOOLBAR, EDIT & GITHUB ICONS
+# ==============================================================================
+hide_st_style = """
+            <style>
+            #MainMenu {visibility: hidden;}
+            header {visibility: hidden;}
+            footer {visibility: hidden;}
+            .stAppToolbar {display: none;}
+            [data-testid="stHeader"] {display: none;}
+            </style>
+            """
+st.markdown(hide_st_style, unsafe_allow_html=True)
+
+# ==============================================================================
 # AUTHENTICATION CONFIGURATION
 # ==============================================================================
 SECRET_KEY = "JBSWY3DPEHPK3PXP"
