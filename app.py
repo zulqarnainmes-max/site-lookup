@@ -173,17 +173,17 @@ with header_col2:
         st.rerun()
 
 # ==============================================================================
-# GOOGLE SHEET CONFIGURATION (UPDATED WITH YOUR EXACT URL & GID)
+# GOOGLE SHEET CONFIGURATION (UPDATED GID FOR DEPENDENCIES)
 # ==============================================================================
 SHEET_ID = "1K63F_x1GYxsy1YalxUbogeGnvylOcTQCXY0acMHrQ7A"
 
 SITE_GID = "1503073211"    # Tab 1: Main Site Details
-DEP_GID = "1049318638"     # Tab 2: Dependencies & IPs Data (Updated GID)
+DEP_GID = "1049318638"     # Tab 2: Updated Dependencies & IPs Tab
 
 SITE_SHEET_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid={SITE_GID}"
 DEP_SHEET_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid={DEP_GID}"
 
-@st.cache_data(ttl=5) # 5 seconds cache to fetch latest Excel edits instantly
+@st.cache_data(ttl=3) # Auto refresh data every 3 seconds to reflect live sheet edits
 def load_data(url):
     try:
         df = pd.read_csv(url)
