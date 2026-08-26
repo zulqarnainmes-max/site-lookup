@@ -4,13 +4,13 @@ import pyotp
 
 # Web App Configuration
 st.set_page_config(
-    page_title="Site Lookup & Dependencies",
+    page_title="Site Lookup Portal",
     page_icon="🗼",
     layout="wide"
 )
 
 # ==============================================================================
-# PURE WHITE THEME & MODERN UI CSS
+# CLEAN PURE WHITE THEME & MODERN UI CSS
 # ==============================================================================
 custom_css = """
 <style>
@@ -21,7 +21,7 @@ footer {visibility: hidden;}
 .stAppToolbar {display: none;}
 [data-testid="stHeader"] {display: none;}
 
-/* Main App Container - Clean Pure White Theme */
+/* Main App Container - Pure White Theme */
 .stApp {
     background-color: #FFFFFF !important;
     color: #1E293B;
@@ -32,7 +32,7 @@ footer {visibility: hidden;}
 .block-container {
     padding-top: 1.5rem !important;
     padding-bottom: 2rem !important;
-    max-width: 1080px !important;
+    max-width: 900px !important;
 }
 
 /* ---------------- LOGIN CARD STYLING ---------------- */
@@ -50,20 +50,20 @@ div[data-testid="stVerticalBlock"] > div:has(div.login-card) {
     margin-bottom: 5px;
 }
 
-/* ---------------- SEARCH CARDS ---------------- */
-div[data-testid="column"] > div:has(div.search-card) {
+/* ---------------- SEARCH CARD ---------------- */
+div[data-testid="stVerticalBlock"] > div:has(div.search-card) {
     background: #FAFAFA;
     border-radius: 14px;
-    padding: 18px;
+    padding: 22px;
     border: 1px solid #E5E7EB;
     box-shadow: 0 2px 5px rgba(0,0,0,0.02);
 }
 
 .card-title {
     font-weight: 700;
-    font-size: 15px;
+    font-size: 16px;
     color: #1E293B;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
     letter-spacing: 0.3px;
 }
 
@@ -73,7 +73,7 @@ div[data-testid="column"] > div:has(div.search-card) {
     border: 1px solid #D1D5DB !important;
     background-color: #FFFFFF !important;
     color: #111827 !important;
-    padding: 10px 14px !important;
+    padding: 12px 16px !important;
     font-size: 15px !important;
 }
 
@@ -89,7 +89,7 @@ div[data-testid="column"] > div:has(div.search-card) {
     border-radius: 8px !important;
     font-weight: 600 !important;
     border: none !important;
-    height: 42px !important;
+    height: 44px !important;
 }
 
 .stButton>button:hover {
@@ -127,7 +127,7 @@ if "authenticated" not in st.session_state:
 # Login Screen UI
 if not st.session_state.authenticated:
     st.markdown("<br>", unsafe_allow_html=True)
-    col1, col2, col3 = st.columns([1, 1.1, 1])
+    col1, col2, col3 = st.columns([1, 1.2, 1])
     with col2:
         st.markdown('<div class="login-card"></div>', unsafe_allow_html=True)
         st.markdown('<div class="login-header-icon">🛡️</div>', unsafe_allow_html=True)
@@ -137,7 +137,7 @@ if not st.session_state.authenticated:
         user_code = st.text_input("Passcode", type="password", max_chars=6, placeholder="000000", label_visibility="collapsed")
 
         st.markdown("<br>", unsafe_allow_html=True)
-        if st.button("VERIFY & LOGIN"):
+        if st.button("VERIFY & LOGIN", use_container_width=True):
             if totp.verify(user_code.strip()):
                 st.session_state.authenticated = True
                 st.success("Access Granted!")
@@ -159,7 +159,7 @@ with header_col1:
             <div style="display: flex; align-items: center; gap: 15px;">
                 <span style="font-size: 32px;">🗼</span>
                 <div>
-                    <h2 style="color: #FFFFFF; margin: 0; font-size: 22px; font-weight: 700; letter-spacing: 0.5px;">SITE LOOKUP & DEPENDENCIES</h2>
+                    <h2 style="color: #FFFFFF; margin: 0; font-size: 22px; font-weight: 700; letter-spacing: 0.5px;">SITE LOOKUP PORTAL</h2>
                     <p style="color: #94A3B8; margin: 2px 0 0 0; font-size: 13px;">Transmission & Network Operations Portal</p>
                 </div>
             </div>
@@ -173,17 +173,14 @@ with header_col2:
         st.rerun()
 
 # ==============================================================================
-# GOOGLE SHEET CONFIGURATION (UPDATED GID FOR DEPENDENCIES)
+# GOOGLE SHEET CONFIGURATION (UPDATED URL & GID 1503073211)
 # ==============================================================================
 SHEET_ID = "1K63F_x1GYxsy1YalxUbogeGnvylOcTQCXY0acMHrQ7A"
-
-SITE_GID = "1503073211"    # Tab 1: Main Site Details
-DEP_GID = "1049318638"     # Tab 2: Updated Dependencies & IPs Tab
+SITE_GID = "1503073211"
 
 SITE_SHEET_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid={SITE_GID}"
-DEP_SHEET_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid={DEP_GID}"
 
-@st.cache_data(ttl=3) # Auto refresh data every 3 seconds to reflect live sheet edits
+@st.cache_data(ttl=3)
 def load_data(url):
     try:
         df = pd.read_csv(url)
@@ -194,70 +191,48 @@ def load_data(url):
         return pd.DataFrame()
 
 df_site = load_data(SITE_SHEET_URL)
-df_dep = load_data(DEP_SHEET_URL)
 
-# Dual Search Box Setup
-col_search1, col_search2 = st.columns(2)
-
-with col_search1:
-    st.markdown('<div class="search-card"></div>', unsafe_allow_html=True)
-    st.markdown('<div class="card-title">🔍 SEARCH SITE ID</div>', unsafe_allow_html=True)
-    site_query = st.text_input("Site ID", placeholder="e.g., SITE-123", key="site_search", label_visibility="collapsed").strip()
-
-with col_search2:
-    st.markdown('<div class="search-card"></div>', unsafe_allow_html=True)
-    st.markdown('<div class="card-title">🔗 SEARCH DEPENDENCIES & IPs</div>', unsafe_allow_html=True)
-    dep_query = st.text_input("Dependency / IP", placeholder="e.g., SPC 6371", key="dep_search", label_visibility="collapsed").strip()
+# Single Search Box Section
+st.markdown('<div class="search-card"></div>', unsafe_allow_html=True)
+st.markdown('<div class="card-title">🔍 SEARCH SITE ID</div>', unsafe_allow_html=True)
+site_query = st.text_input("Site ID", placeholder="e.g., SITE-123 or enter Site Code", key="site_search", label_visibility="collapsed").strip()
 
 st.markdown("<br>", unsafe_allow_html=True)
 
 # ----------------- SEARCH RESULTS LOGIC -----------------
-
-# 1. Search Site ID (Tab 1 Data)
 if site_query and not df_site.empty:
+    # Identify column name dynamically
     site_col = None
     for col in df_site.columns:
         if col.upper().replace(" ", "").replace("_", "") in ["SITECODE", "SITE", "SITEID"]:
             site_col = col
             break
+    
+    # Fallback to first column if no exact header match found
+    if not site_col:
+        site_col = df_site.columns[0]
 
-    if site_col:
-        filtered_df = df_site[df_site[site_col].astype(str).str.strip().str.upper() == site_query.upper()]
-
-        if not filtered_df.empty:
-            st.success(f"✔ Found record for Site ID: **{site_query.upper()}**")
-            
-            site_info = filtered_df.iloc[0]
-            m1, m2, m3, m4 = st.columns(4)
-            with m1:
-                st.metric(label="Site Code", value=str(site_info.get(site_col, 'N/A')))
-            with m2:
-                st.metric(label="Vendor", value=str(site_info.get('Vendor', 'N/A')))
-            with m3:
-                st.metric(label="City", value=str(site_info.get('cityname', 'N/A')))
-            with m4:
-                st.metric(label="MBU", value=str(site_info.get('MBU#', 'N/A')))
-
-            st.markdown("<br>", unsafe_allow_html=True)
-            details_df = filtered_df.T.reset_index()
-            details_df.columns = ["Field Name", "Details"]
-            st.dataframe(details_df, use_container_width=True, hide_index=True)
-        else:
-            st.warning(f"❌ No matching record found for Site ID: **{site_query.upper()}**")
-
-# 2. Search Dependencies & IPs (Tab 2 Data: GID 1049318638)
-elif dep_query and not df_dep.empty:
-    mask = df_dep.apply(lambda row: row.astype(str).str.contains(dep_query, case=False, na=False)).any(axis=1)
-    filtered_df = df_dep[mask]
+    filtered_df = df_site[df_site[site_col].astype(str).str.strip().str.upper() == site_query.upper()]
 
     if not filtered_df.empty:
-        st.success(f"✔ Found **{len(filtered_df)}** matching record(s) for Dependency (IP): **{dep_query}**")
+        st.success(f"✔ Record found for: **{site_query.upper()}**")
         
-        # Displays the updated dependencies table
-        st.dataframe(
-            filtered_df,
-            use_container_width=True,
-            hide_index=False
-        )
+        site_info = filtered_df.iloc[0]
+        m1, m2, m3, m4 = st.columns(4)
+        with m1:
+            st.metric(label="Site Code", value=str(site_info.get(site_col, 'N/A')))
+        with m2:
+            st.metric(label="Vendor", value=str(site_info.get('Vendor', 'N/A')))
+        with m3:
+            st.metric(label="City", value=str(site_info.get('cityname', 'N/A')))
+        with m4:
+            st.metric(label="MBU", value=str(site_info.get('MBU#', 'N/A')))
+
+        st.markdown("<br>", unsafe_allow_html=True)
+        
+        # Display Transposed Details Table
+        details_df = filtered_df.T.reset_index()
+        details_df.columns = ["Field Name", "Details"]
+        st.dataframe(details_df, use_container_width=True, hide_index=True)
     else:
-        st.warning(f"❌ No matching dependency or IP records found for: **{dep_query}**")
+        st.warning(f"❌ No matching record found for Site ID: **{site_query.upper()}**")
