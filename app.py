@@ -4,87 +4,164 @@ import pyotp
 
 # Web App Configuration
 st.set_page_config(
-    page_title="Site Lookup",
+    page_title="Site Lookup & Dependencies",
     page_icon="🗼",
     layout="wide"
 )
 
 # ==============================================================================
-# AESTHETIC RED & WHITE THEME + HIDE TOOLBAR
+# EXACT MATCH UI CSS (NAVY HEADER, SOFT CARDS, ELEGANT LOGIN)
 # ==============================================================================
 custom_css = """
 <style>
-/* Hide default Streamlit headers and footers */
+/* Hide default Streamlit headers & footers */
 #MainMenu {visibility: hidden;}
 header {visibility: hidden;}
 footer {visibility: hidden;}
 .stAppToolbar {display: none;}
 [data-testid="stHeader"] {display: none;}
 
-/* Background Color Setup (Clean Off-White / Light Gray Aesthetic) */
+/* Main Background - Off White Cream Tone */
 .stApp {
-    background-color: #F8F9FA;
-    color: #1A1A1A;
+    background-color: #F7F5F0;
+    color: #1E293B;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
-/* Red & White Modern Card Layout for Login */
+/* Container Spacing Adjustments */
+.block-container {
+    padding-top: 1.5rem !important;
+    padding-bottom: 2rem !important;
+    max-width: 1100px !important;
+}
+
+/* ---------------- LOGIN CARD STYLING ---------------- */
 div[data-testid="stVerticalBlock"] > div:has(div.login-card) {
     background: #FFFFFF;
-    border-radius: 16px;
-    padding: 35px;
-    border-top: 6px solid #D32F2F;
-    box-shadow: 0 10px 30px rgba(211, 47, 47, 0.08);
+    border-radius: 20px;
+    padding: 40px 30px;
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
     text-align: center;
 }
 
-/* Headings Styling */
-h1, h2, h3 {
-    color: #1A1A1A !important;
-    font-weight: 700 !important;
+.login-header-icon {
+    font-size: 42px;
+    margin-bottom: 5px;
 }
 
-/* Primary Red Buttons Styling */
-.stButton>button {
-    width: 100% !important;
-    background-color: #D32F2F !important;
+/* ---------------- DASHBOARD HEADER (NAVY BLUE) ---------------- */
+.nav-header {
+    background-color: #1B365D;
+    color: #FFFFFF;
+    padding: 24px 32px;
+    border-radius: 16px 16px 16px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.15);
+}
+
+.nav-header h1 {
     color: #FFFFFF !important;
+    margin: 0 !important;
+    font-size: 26px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.5px;
+}
+
+.nav-header p {
+    color: #94A3B8 !important;
+    margin: 4px 0 0 0 !important;
+    font-size: 14px !important;
+}
+
+/* Logout Button Inside Navy Header */
+div[data-testid="stColumn"] > div:has(div.logout-btn-container) button {
+    background-color: #FFFFFF !important;
+    color: #1B365D !important;
     border-radius: 8px !important;
-    height: 45px !important;
     font-weight: 600 !important;
     border: none !important;
-    transition: all 0.3s ease !important;
+    padding: 6px 16px !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
 }
 
-.stButton>button:hover {
-    background-color: #B71C1C !important;
-    color: #FFFFFF !important;
-    box-shadow: 0 4px 12px rgba(211, 47, 47, 0.25) !important;
+div[data-testid="stColumn"] > div:has(div.logout-btn-container) button:hover {
+    background-color: #F1F5F9 !important;
+    color: #0F172A !important;
 }
 
-/* Metric Card Red Accents */
-[data-testid="stMetricValue"] {
-    color: #D32F2F !important;
-    font-weight: 700 !important;
+/* ---------------- CARDS FOR SEARCH INPUTS ---------------- */
+div[data-testid="column"] > div:has(div.search-card) {
+    background: #FFFFFF;
+    border-radius: 16px;
+    padding: 20px;
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
 }
 
-/* Input Fields Red Focus Border */
+.card-title {
+    font-weight: 700;
+    font-size: 17px;
+    color: #0F172A;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Input Fields Styling */
 .stTextInput > div > div > input {
     border-radius: 8px !important;
-    border: 1px solid #E0E0E0 !important;
-    background-color: #FFFFFF !important;
-    color: #1A1A1A !important;
+    border: 1px solid #CBD5E1 !important;
+    background-color: #F8FAFC !important;
+    color: #0F172A !important;
+    padding: 10px 14px !important;
+    font-size: 15px !important;
 }
 
 .stTextInput > div > div > input:focus {
-    border-color: #D32F2F !important;
-    box-shadow: 0 0 0 1px #D32F2F !important;
+    border-color: #1B365D !important;
+    box-shadow: 0 0 0 2px rgba(27, 54, 93, 0.15) !important;
+    background-color: #FFFFFF !important;
+}
+
+/* Primary Action Buttons */
+.stButton>button {
+    background-color: #1B365D !important;
+    color: #FFFFFF !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    border: none !important;
+    height: 42px !important;
+}
+
+.stButton>button:hover {
+    background-color: #0F2342 !important;
+    color: #FFFFFF !important;
+}
+
+/* ---------------- SUCCESS & ALERT BADGES ---------------- */
+.stAlert {
+    border-radius: 10px !important;
+    border: 1px solid #C6F6D5 !important;
+}
+
+/* Table Styling */
+div[data-testid="stDataFrame"] {
+    background-color: #FFFFFF;
+    border-radius: 12px;
+    padding: 10px;
+    border: 1px solid #E2E8F0;
 }
 </style>
 """
 st.markdown(custom_css, unsafe_allow_html=True)
 
 # ==============================================================================
-# AUTHENTICATION CONFIGURATION
+# AUTHENTICATION LOGIC (2FA VERIFICATION)
 # ==============================================================================
 SECRET_KEY = "JBSWY3DPEHPK3PXP"
 totp = pyotp.TOTP(SECRET_KEY)
@@ -92,24 +169,26 @@ totp = pyotp.TOTP(SECRET_KEY)
 if "authenticated" not in st.session_state:
     st.session_state.authenticated = False
 
-# Centered Login Card
+# Centered Login UI
 if not st.session_state.authenticated:
-    col1, col2, col3 = st.columns([1, 1.2, 1])
+    st.markdown("<br><br>", unsafe_allow_html=True)
+    col1, col2, col3 = st.columns([1, 1.1, 1])
     with col2:
         st.markdown('<div class="login-card"></div>', unsafe_allow_html=True)
-        st.markdown("<h2 style='text-align: center; color: #D32F2F;'>🔒</h2>", unsafe_allow_html=True)
-        st.markdown("<h2 style='text-align: center; margin-top: -15px;'>MEMBER LOGIN</h2>", unsafe_allow_html=True)
-        st.caption("<p style='text-align: center; color: #666666;'>Enter 6-Digit Authenticator Passcode</p>", unsafe_allow_html=True)
+        st.markdown('<div class="login-header-icon">🛡️</div>', unsafe_allow_html=True)
+        st.markdown("<h2 style='text-align: center; margin-top: 0; color: #1B365D;'>SECURITY LOGIN</h2>", unsafe_allow_html=True)
+        st.caption("<p style='text-align: center; color: #64748B;'>Enter 6-Digit Authenticator Code</p>", unsafe_allow_html=True)
 
-        user_code = st.text_input("Passcode", type="password", max_chars=6, placeholder="6-Digit Passcode", label_visibility="collapsed")
+        user_code = st.text_input("Passcode", type="password", max_chars=6, placeholder="000000", label_visibility="collapsed")
 
+        st.markdown("<br>", unsafe_allow_html=True)
         if st.button("VERIFY & LOGIN"):
             if totp.verify(user_code.strip()):
                 st.session_state.authenticated = True
                 st.success("Access Granted!")
                 st.rerun()
             else:
-                st.error("❌ Invalid Passcode")
+                st.error("❌ Invalid Code")
 
     st.stop()
 
@@ -117,25 +196,32 @@ if not st.session_state.authenticated:
 # MAIN APP DASHBOARD
 # ==============================================================================
 
-# Header Section
+# Custom Navy Header Bar (Same as Reference Image)
 header_col1, header_col2 = st.columns([8, 2])
 with header_col1:
-    st.title("🗼 SITE LOOKUP & DEPENDENCIES")
-    st.caption("Transmission & Network Operations Portal")
+    st.markdown("""
+        <div style="background-color: #1B365D; padding: 20px 24px; border-radius: 12px; margin-bottom: 20px;">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <span style="font-size: 32px;">🗼</span>
+                <div>
+                    <h2 style="color: #FFFFFF; margin: 0; font-size: 22px; font-weight: 700;">SITE LOOKUP & DEPENDENCIES</h2>
+                    <p style="color: #94A3B8; margin: 0; font-size: 13px;">Transmission & Network Operations Portal</p>
+                </div>
+            </div>
+        </div>
+    """, unsafe_allow_html=True)
+
 with header_col2:
-    if st.button("🚪 Logout"):
+    st.markdown('<div class="logout-btn-container"></div>', unsafe_allow_html=True)
+    st.markdown("<div style='margin-top: 15px;'></div>", unsafe_allow_html=True)
+    if st.button("➔ LOGOUT"):
         st.session_state.authenticated = False
         st.rerun()
 
-st.divider()
-
-# ==============================================================================
-# GOOGLE SHEET INTEGRATION (UPDATED WITH YOUR NEW GID)
-# ==============================================================================
+# Data Sources Setup
 SHEET_ID = "1K63F_x1GYxsy1YalxUbogeGnvylOcTQCXY0acMHrQ7A"
-
-SITE_GID = "1503073211"    # Tab 1: Site Details
-DEP_GID = "1049318638"     # Tab 2: Dependencies & IPs (Updated)
+SITE_GID = "1503073211"    # Tab 1: Site Profile Data
+DEP_GID = "1049318638"     # Tab 2: Dependencies & IPs Data
 
 SITE_SHEET_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid={SITE_GID}"
 DEP_SHEET_URL = f"https://docs.google.com/spreadsheets/d/{SHEET_ID}/export?format=csv&gid={DEP_GID}"
@@ -153,20 +239,24 @@ def load_data(url):
 df_site = load_data(SITE_SHEET_URL)
 df_dep = load_data(DEP_SHEET_URL)
 
-# 2 Search Columns Layout
+# Dual Card Search Bar Layout
 col_search1, col_search2 = st.columns(2)
 
 with col_search1:
-    st.subheader("📌 Search Site ID")
-    site_query = st.text_input("Enter Site ID / Code:", placeholder="e.g., VAR5896, JMH4842", key="site_search").strip()
+    st.markdown('<div class="search-card"></div>', unsafe_allow_html=True)
+    st.markdown('<div class="card-title">🔍 SEARCH SITE ID</div>', unsafe_allow_html=True)
+    site_query = st.text_input("Site ID", placeholder="e.g., SITE-123", key="site_search", label_visibility="collapsed").strip()
 
 with col_search2:
-    st.subheader("🔗 Search Dependencies & IPs")
-    dep_query = st.text_input("Enter Dependent Site ID or IP Address:", placeholder="e.g., Dependent Site, IP, Link", key="dep_search").strip()
+    st.markdown('<div class="search-card"></div>', unsafe_allow_html=True)
+    st.markdown('<div class="card-title">🔗 SEARCH DEPENDENCIES & IPs</div>', unsafe_allow_html=True)
+    dep_query = st.text_input("Dependency / IP", placeholder="e.g., SPC 6371", key="dep_search", label_visibility="collapsed").strip()
 
-st.divider()
+st.markdown("<br>", unsafe_allow_html=True)
 
-# Logic 1: Search Site ID (Loads from Tab 1)
+# ---------------- SEARCH RESULT DISPLAY ----------------
+
+# 1. Site Search Logic
 if site_query and not df_site.empty:
     site_col = None
     for col in df_site.columns:
@@ -178,11 +268,10 @@ if site_query and not df_site.empty:
         filtered_df = df_site[df_site[site_col].astype(str).str.strip().str.upper() == site_query.upper()]
 
         if not filtered_df.empty:
-            st.success(f"✅ Record Found for Site ID: **{site_query.upper()}**")
+            st.success(f"✔ Found record for Site ID: **{site_query.upper()}**")
             
             site_info = filtered_df.iloc[0]
             m1, m2, m3, m4 = st.columns(4)
-            
             with m1:
                 st.metric(label="Site Code", value=str(site_info.get(site_col, 'N/A')))
             with m2:
@@ -192,20 +281,20 @@ if site_query and not df_site.empty:
             with m4:
                 st.metric(label="MBU", value=str(site_info.get('MBU#', 'N/A')))
 
-            st.subheader("📋 Site Profile & Technical Data")
+            st.subheader("📋 Complete Site Details")
             details_df = filtered_df.T.reset_index()
             details_df.columns = ["Field Name", "Details"]
             st.dataframe(details_df, use_container_width=True, hide_index=True)
         else:
-            st.warning(f"❌ No record found for Site ID: **{site_query.upper()}**")
+            st.warning(f"❌ No matching record found for Site ID: **{site_query.upper()}**")
 
-# Logic 2: Search Dependencies & IPs (Loads from Tab 2 GID: 1049318638)
+# 2. Dependency & IP Search Logic
 elif dep_query and not df_dep.empty:
     mask = df_dep.apply(lambda row: row.astype(str).str.contains(dep_query, case=False, na=False)).any(axis=1)
     filtered_df = df_dep[mask]
 
     if not filtered_df.empty:
-        st.success(f"✅ Found **{len(filtered_df)}** matching records for Dependency / IP: **'{dep_query}'**")
+        st.success(f"✔ Found {len(filtered_df)} matching record(s) for Dependency / IP: **{dep_query}**")
         st.dataframe(filtered_df, use_container_width=True, hide_index=True)
     else:
-        st.warning(f"❌ No matching dependency or IP records found for: **'{dep_query}'**")
+        st.warning(f"❌ No matching dependency or IP records found for: **{dep_query}**")
